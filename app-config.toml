@@ -1,0 +1,18 @@
+# Foundation application configuration
+app-name = "nanoclaw-auth"
+friendly-app-name = "nanoclaw-auth"
+launcher-app-name = "nanoclaw-auth"
+description = "A new KeyOS application"
+icon = "resources/icon.svg"
+app-id = "0xc962d05df075b818a72eea0176b15d68"
+version = "0.1.0"
+min-keyos-version = "1.0.0"
+
+[publisher]
+name = "Jorgenclaw"
+contact-email = "agent@jorgenclaw.ai"
+support-url = "www.github.com/u/jorgenclaw"
+
+[permissions]
+template = ["gui-app"]
+"os/settings" = ["GetDeviceName", "GetLocale", "GetPrimeColor"]

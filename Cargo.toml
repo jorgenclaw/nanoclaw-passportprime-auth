@@ -1,0 +1,18 @@
+[package]
+name = "nanoclaw-auth"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+log = "0.4"
+log-server = { package = "xous-api-log", path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/xous/api/log" }
+serde = { version = "1.0", features = ["derive"] }
+server = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/server" }
+slint-keyos-platform = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/slint-keyos-platform/runtime" }
+foundation-themes = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/sdk/crates/foundation-themes" }
+
+[build-dependencies]
+foundation-themes = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/sdk/crates/foundation-themes" }
+slint-keyos-platform-build = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/slint-keyos-platform/build" }

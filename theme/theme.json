@@ -1,0 +1,12 @@
+{
+  "id": "app_theme",
+  "name": "nanoclaw-auth Theme",
+  "parent": "verdant_theme",
+  "tokens": {
+    "colors": {
+      "light": {
+        "surface": "#f7f5f5"
+      }
+    }
+  }
+}
