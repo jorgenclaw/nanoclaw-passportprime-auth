@@ -1,10 +1,38 @@
-import { Theme, UISize, ButtonSize } from "@ui/theme.slint";
-import { Button } from "@ui/button.slint";
-import { Card } from "@ui/card.slint";
-import { Navigate } from "../gen/navigate.slint";
+// Request screen — the first of the four auth screens (Request, Decision, History, Settings).
+//
+// WORKED REFERENCE for the 🟢 local-coder UI tier: this renders the *canonical binding fields* of an
+// authorization request — exactly what gets hashed, shown, and executed (WYSIWYS). See the contract
+// at ~/NanoClaw/groups/main/projects/keyos-authorization/protocol/PROTOCOL.md. The host populates the
+// `AuthRequestVM` global from a canonical AuthRequest; Rust handles approve()/deny().
+//
+// Pattern to copy for the other screens: a `global` view-model holds the data + callbacks, the page
+// reads from it, Rust sets properties and wires `on_*` handlers. Components come from `@ui/*`.
 
-component PageAction inherits Button {
-    size: ButtonSize.md;
+import { Theme, UISize, ButtonSize, ButtonVariant } from "@ui/theme.slint";
+import { Button } from "@ui/button.slint";
+import { Chip, ChipColor, ChipVariant, ChipSize } from "@ui/chip.slint";
+import { TextArea } from "@ui/textarea.slint";
+
+// One binding parameter of the action, rendered verbatim (e.g. {"Amount","5,000 sats"}).
+export struct ParamRow {
+    label: string,
+    value: string,
+}
+
+// View-model for the Request screen. Everything here is what the human reviews and what the
+// signature commits to. Populated by Rust from the canonical request.
+export global AuthRequestVM {
+    in property <string> action-title: "Authorization Request";
+    in property <string> risk-label: "CRITICAL";
+    in property <int> risk-level: 3;          // 0 low · 1 medium · 2 high · 3 critical (colors the chip)
+    in property <string> summary: "";         // the gateway's human summary (the `display` field)
+    in property <[ParamRow]> params: [];      // the exact binding params (action, amount, destination, …)
+    in property <string> agent: "";
+    in property <string> requested-at: "";
+    in property <bool> busy: false;           // true after a tap → buttons disabled (one decision)
+    in-out property <string> notes: "";
+    callback approve();
+    callback deny();
 }
 
 export component MainPagePage inherits Rectangle {
@@ -13,48 +41,120 @@ export component MainPagePage inherits Rectangle {
     VerticalLayout {
         width: parent.width;
         height: parent.height;
-        padding-left: 24px;
-        padding-right: 24px;
-        padding-top: 24px + UISize.control-center-status-bar-height;
-        padding-bottom: 24px;
-        spacing: 16px;
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 16px + UISize.control-center-status-bar-height;
+        padding-bottom: 20px;
+        spacing: 12px;
 
+        // --- Header: title + risk chip ---------------------------------------------------------
+        HorizontalLayout {
+            alignment: space-between;
+            Text {
+                text: AuthRequestVM.action-title;
+                color: Theme.palette-foreground;
+                font-family: "Montserrat";
+                font-size: 18px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            Chip {
+                text: AuthRequestVM.risk-label;
+                variant: ChipVariant.filled;
+                size: ChipSize.sm;
+                color: AuthRequestVM.risk-level >= 3 ? ChipColor.danger
+                     : AuthRequestVM.risk-level == 2 ? ChipColor.warning
+                     : AuthRequestVM.risk-level == 1 ? ChipColor.primary
+                     : ChipColor.secondary;
+            }
+        }
+
+        // --- The summary the human reads (large, prominent) ------------------------------------
         Text {
-            text: "nanoclaw-auth";
+            text: AuthRequestVM.summary;
             color: Theme.palette-foreground;
             font-family: "Montserrat";
-            font-size: 24px;
+            font-size: 21px;
             font-weight: 700;
-            horizontal-alignment: center;
+            wrap: word-wrap;
         }
 
+        // --- The binding params: label/value rows (this is the signed, executable detail) ------
+        Rectangle {
+            background: Theme.palette-surface;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.palette-border;
+
+            VerticalLayout {
+                padding: 14px;
+                spacing: 10px;
+
+                for row in AuthRequestVM.params: HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: row.label;
+                        color: Theme.palette-muted;
+                        font-family: "Montserrat";
+                        font-size: 15px;
+                        font-weight: 500;
+                        vertical-alignment: center;
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text {
+                        text: row.value;
+                        color: Theme.palette-foreground;
+                        font-family: "Montserrat";
+                        font-size: 15px;
+                        font-weight: 600;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+
+        // --- Context (who/when) ----------------------------------------------------------------
         Text {
-            text: "A simple routed demo app for the KeyOS SDK.";
+            text: "Agent " + AuthRequestVM.agent + " · " + AuthRequestVM.requested-at;
             color: Theme.palette-muted;
             font-family: "Montserrat";
-            font-size: 17px;
+            font-size: 13px;
             font-weight: 500;
-            wrap: word-wrap;
-            horizontal-alignment: center;
         }
 
-        Card {
-            width: 100%;
-            size: lg;
-            title: "Main page";
-            body: "This multi-page starter follows the current KeyOS app routing layout and is sized to feel closer to a real device screen.";
-            footer: "The default route lives at ui/pages/page.slint with its props in ui/pages/props.slint.";
+        // --- Optional note (entered on-device, bound into the signed response) ------------------
+        TextArea {
+            value <=> AuthRequestVM.notes;
+            label: "Notes";
+            placeholder: "Add a note (optional)";
+            min-rows: 2;
+            max-rows: 3;
         }
 
-        Rectangle {
-            vertical-stretch: 1;
-        }
+        Rectangle { vertical-stretch: 1; }
 
-        PageAction {
-            width: 100%;
-            text: "Go to second page";
-            clicked => {
-                Navigate.second-page({ });
+        // --- Decision: Deny (left) / Approve (right) -------------------------------------------
+        HorizontalLayout {
+            spacing: 12px;
+            Button {
+                horizontal-stretch: 1;
+                full-width: true;
+                text: "Deny";
+                variant: ButtonVariant.danger;
+                size: ButtonSize.lg;
+                disabled: AuthRequestVM.busy;
+                clicked => { AuthRequestVM.deny(); }
+            }
+            Button {
+                horizontal-stretch: 1;
+                full-width: true;
+                text: "Approve";
+                variant: ButtonVariant.primary;
+                size: ButtonSize.lg;
+                disabled: AuthRequestVM.busy;
+                clicked => { AuthRequestVM.approve(); }
             }
         }
     }
