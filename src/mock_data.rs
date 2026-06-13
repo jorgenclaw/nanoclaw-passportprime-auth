@@ -9,7 +9,7 @@ use slint_keyos_platform::slint::{ComponentHandle, ModelRc, VecModel};
 /// Seed every screen's view-model with sample data. `main.rs` calls this once at startup.
 pub fn seed_all(ui: &crate::AppWindow) {
     seed_request(ui);
-    // TODO(ui-coder): add seed_history(ui) and seed_settings(ui) as you build those screens.
+    seed_history(ui);
 }
 
 fn seed_request(ui: &crate::AppWindow) {
@@ -28,4 +28,49 @@ fn seed_request(ui: &crate::AppWindow) {
         ParamRow { label: "Destination".into(), value: "scott@jorgenclaw.ai".into() },
     ]);
     vm.set_params(ModelRc::new(params));
+}
+
+fn seed_history(ui: &crate::AppWindow) {
+    use crate::HistoryRow;
+    let vm = ui.global::<crate::HistoryVM>();
+
+    let entries = VecModel::from(vec![
+        HistoryRow {
+            timestamp: "Jun 13, 2026 4:16 PM".into(),
+            action: "lightning_payment".into(),
+            summary: "Pay 5,000 sats to scott@jorgenclaw.ai".into(),
+            was_approved: true,
+            notes: "".into(),
+        },
+        HistoryRow {
+            timestamp: "Jun 13, 2026 3:02 PM".into(),
+            action: "nostr_post".into(),
+            summary: "Publish post to relay #general".into(),
+            was_approved: true,
+            notes: "Routine post".into(),
+        },
+        HistoryRow {
+            timestamp: "Jun 12, 2026 11:45 PM".into(),
+            action: "bash_command".into(),
+            summary: "Run: rm -rf /tmp/cache".into(),
+            was_approved: false,
+            notes: "Too risky, denied".into(),
+        },
+        HistoryRow {
+            timestamp: "Jun 12, 2026 9:30 PM".into(),
+            action: "email_send".into(),
+            summary: "Send invoice to client@example.com".into(),
+            was_approved: true,
+            notes: "".into(),
+        },
+        HistoryRow {
+            timestamp: "Jun 11, 2026 6:10 PM".into(),
+            action: "lightning_payment".into(),
+            summary: "Pay 20,000 sats to vendor@pay.api".into(),
+            was_approved: false,
+            notes: "Amount exceeds limit".into(),
+        },
+    ]);
+
+    vm.set_entries(ModelRc::new(entries));
 }

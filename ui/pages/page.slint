@@ -13,6 +13,7 @@ import { Button } from "@ui/button.slint";
 import { Card } from "@ui/card.slint";
 import { Chip, ChipColor, ChipVariant, ChipSize } from "@ui/chip.slint";
 import { TextArea } from "@ui/textarea.slint";
+import { Navigate, Animate } from "../gen/navigate.slint";
 
 // One binding parameter of the action, rendered verbatim (e.g. {"Amount","5,000 sats"}).
 export struct ParamRow {
@@ -45,6 +46,20 @@ export global DecisionVM {
     in property <string> fingerprint: "";              // 8-hex-group signature fingerprint (mock)
     in property <string> decided-at: "";               // timestamp of the decision
     callback done();
+}
+
+// One past decision entry in the history list.
+export struct HistoryRow {
+    timestamp: string,
+    action: string,
+    summary: string,
+    was_approved: bool,
+    notes: string,
+}
+
+// View-model for the History screen. Populated by Rust (mock data for now).
+export global HistoryVM {
+    in property <[HistoryRow]> entries: [];
 }
 
 export component MainPagePage inherits Rectangle {
@@ -148,6 +163,17 @@ export component MainPagePage inherits Rectangle {
         }
 
         Rectangle { vertical-stretch: 1; }
+
+        // --- Navigation to History ---
+        Button {
+            full-width: true;
+            text: "View History";
+            variant: ButtonVariant.secondary;
+            size: ButtonSize.md;
+            clicked => {
+                Navigate.second-page({ replace: false, animate: Animate.Forward });
+            }
+        }
 
         // --- Decision: Deny (left) / Approve (right) -------------------------------------------
         HorizontalLayout {

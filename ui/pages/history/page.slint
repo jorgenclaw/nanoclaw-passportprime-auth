@@ -1,0 +1,156 @@
+// History screen — scrollable list of past authorization decisions.
+//
+// Pattern: a `global` view-model holds the history rows, the page renders them.
+// Mock data goes in src/mock_data.rs.
+
+import { Theme, UISize, ButtonSize, ButtonVariant } from "@ui/theme.slint";
+import { Button } from "@ui/button.slint";
+import { Chip, ChipColor, ChipVariant, ChipSize } from "@ui/chip.slint";
+import { Divider } from "@ui/divider.slint";
+import { Navigate, Animate } from "../../gen/navigate.slint";
+
+// One past decision entry in the history list.
+export struct HistoryRow {
+    timestamp: string,
+    action: string,
+    summary: string,
+    was-approved: bool,
+    notes: string,
+}
+
+// View-model for the History screen. Populated by Rust (mock data for now).
+export global HistoryVM {
+    in property <[HistoryRow]> entries: [];
+}
+
+export component HistoryPagePage inherits Rectangle {
+    background: Theme.palette-background;
+
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height;
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 24px + UISize.control-center-status-bar-height;
+        padding-bottom: 20px;
+        spacing: 0;
+
+        // --- Header ---
+        HorizontalLayout {
+            alignment: space-between;
+            width: parent.width;
+
+            Text {
+                text: "History";
+                color: Theme.palette-foreground;
+                font-family: "Montserrat";
+                font-size: 22px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            Button {
+                text: "Back";
+                variant: ButtonVariant.secondary;
+                size: ButtonSize.md;
+                clicked => {
+                    Navigate.main-page({ replace: false, animate: Animate.Backward });
+                }
+            }
+        }
+
+        Text {
+            text: "Past authorization decisions";
+            color: Theme.palette-muted;
+            font-family: "Montserrat";
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        Divider {
+            width: parent.width;
+        }
+
+        // --- Scrollable history list ---
+        Flickable {
+            width: parent.width;
+            vertical-stretch: 1;
+
+            history-list := VerticalLayout {
+                width: parent.width;
+                spacing: 10px;
+                padding: 4px;
+
+                for entry in HistoryVM.entries: Rectangle {
+                    width: parent.width;
+                    background: Theme.palette-surface;
+                    border-radius: 12px;
+                    border-width: 1px;
+                    border-color: Theme.palette-border;
+
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+
+                        // Row 1: timestamp + decision chip
+                        HorizontalLayout {
+                            alignment: space-between;
+                            width: parent.width;
+
+                            Text {
+                                text: entry.timestamp;
+                                color: Theme.palette-muted;
+                                font-family: "Montserrat";
+                                font-size: 13px;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+
+                            Chip {
+                                text: entry.was-approved ? "Approved" : "Denied";
+                                variant: ChipVariant.filled;
+                                size: ChipSize.sm;
+                                color: entry.was_approved ? ChipColor.success : ChipColor.danger;
+                            }
+                        }
+
+                        // Row 2: action + summary
+                        Text {
+                            text: entry.action;
+                            color: Theme.palette-foreground;
+                            font-family: "Montserrat";
+                            font-size: 15px;
+                            font-weight: 600;
+                            wrap: word-wrap;
+                        }
+
+                        if entry.summary != "": Text {
+                            text: entry.summary;
+                            color: Theme.palette-muted;
+                            font-family: "Montserrat";
+                            font-size: 13px;
+                            font-weight: 500;
+                            wrap: word-wrap;
+                        }
+
+                        if entry.notes != "": Rectangle {
+                            width: parent.width;
+                            background: Theme.palette-background;
+                            border-radius: 8px;
+                            padding: 10px;
+
+                            Text {
+                                text: entry.notes;
+                                color: Theme.palette-muted;
+                                font-family: "Montserrat";
+                                font-size: 13px;
+                                font-weight: 500;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -39,12 +39,16 @@ export global Navigate {
     // 
     callback main-page(NavigateOptions);
     
+    // /history
+    callback history-page(NavigateOptions);
+    
     // /second
     callback second-page(NavigateOptions);
 }
 
 export global RoutePath {
     out property <string> main-page : "";
+    out property <string> history-page : "/history";
     out property <string> second-page : "/second";
 }
 
