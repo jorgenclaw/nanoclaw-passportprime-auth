@@ -12,6 +12,13 @@ serde = { version = "1.0", features = ["derive"] }
 server = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/server" }
 slint-keyos-platform = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/slint-keyos-platform/runtime" }
 foundation-themes = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/sdk/crates/foundation-themes" }
+# 🔴 spine: canonical action-hash encoding (pure Rust, no_std-capable; must byte-match
+# protocol/PROTOCOL.md + test-vectors.json). See src/canonical.rs.
+sha2 = "0.10"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+hex = "0.4"
 
 [build-dependencies]
 foundation-themes = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos/sdk/crates/foundation-themes" }
