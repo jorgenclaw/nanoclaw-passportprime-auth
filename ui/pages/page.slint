@@ -74,7 +74,7 @@ export global SettingsVM {
     in property <[SettingEntry]> action-settings: [];
     in property <int> timeout-seconds: 90;
     in property <string> signer-fingerprint: "";
-    callback on-action-toggle(int, bool);
+    callback action-toggle(int, bool);
 }
 
 export component MainPagePage inherits Rectangle {
@@ -219,7 +219,7 @@ export component MainPagePage inherits Rectangle {
                     DecisionVM.was-approved = false;
                     DecisionVM.summary = AuthRequestVM.summary;
                     DecisionVM.params = AuthRequestVM.params;
-                    DecisionVM.fingerprint = "a3f1 b8c2";
+                    // fingerprint is set by the Rust signing seam (real signer-key fingerprint)
                     DecisionVM.decided-at = "today 4:16 PM";
                 }
             }
@@ -238,7 +238,7 @@ export component MainPagePage inherits Rectangle {
                     DecisionVM.was-approved = true;
                     DecisionVM.summary = AuthRequestVM.summary;
                     DecisionVM.params = AuthRequestVM.params;
-                    DecisionVM.fingerprint = "a3f1 b8c2";
+                    // fingerprint is set by the Rust signing seam (real signer-key fingerprint)
                     DecisionVM.decided-at = "today 4:16 PM";
                 }
             }
@@ -327,7 +327,7 @@ export component MainPagePage inherits Rectangle {
                 Card {
                     width: parent.width;
                     size: sm;
-                    title: "Signature Fingerprint";
+                    title: "Signer Key Fingerprint";
                     body: DecisionVM.fingerprint;
                 }
 

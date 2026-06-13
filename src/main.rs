@@ -16,8 +16,28 @@ fn app_main(_cx: AppContext, ui: AppWindow) {
 
     mock_data::seed_all(&ui); // 🟢 UI-coder lane — sample data lives in src/mock_data.rs
     wire_decision_handlers(&ui); // 🔴 spine lane — the signing path lands here
+    wire_settings(&ui); // 🔴 spine lane — real signer fingerprint + policy toggles
 
     ui.run().expect("UI running");
+}
+
+/// The signer's key fingerprint (PROTOCOL.md §5.1: first 8 bytes of SHA256(DOMAIN‖pubkey), 4 hex
+/// groups) — the REAL value shown on the Decision + Settings screens, derived from the same key that
+/// signs. Constant per device (identity, not per-signature), so it doubles as the pinning fingerprint.
+fn signer_fingerprint() -> String {
+    let pubkey = signing::DeviceSigner::from_demo_seed().pubkey_compressed();
+    canonical::pubkey_fingerprint(&pubkey)
+}
+
+/// 🔴 SPINE LANE (Opus-owned). Surface the real signer-key fingerprint into Settings, and log policy
+/// toggles. Flipping whether an action requires approval is security-relevant, so the real handler
+/// (later) must persist this through the gateway — for now it logs the (now correctly-indexed) action.
+fn wire_settings(ui: &AppWindow) {
+    let vm = ui.global::<SettingsVM>();
+    vm.set_signer_fingerprint(signer_fingerprint().into());
+    vm.on_action_toggle(|idx, require_approval| {
+        log::info!("settings: action[{}] require-approval={}", idx, require_approval);
+    });
 }
 
 /// The canonical request currently on screen. PLACEHOLDER: mirrors the lightning_payment sample that
@@ -87,7 +107,8 @@ fn wire_decision_handlers(ui: &AppWindow) {
         if let Some(ui) = weak.upgrade() {
             let vm = ui.global::<AuthRequestVM>();
             let notes = vm.get_notes();
-            record_decision(canonical::decision::APPROVE, notes.as_str());
+            let fp = record_decision(canonical::decision::APPROVE, notes.as_str());
+            ui.global::<DecisionVM>().set_fingerprint(fp.into()); // real signer fingerprint
             vm.set_busy(true);
         }
     });
@@ -97,7 +118,8 @@ fn wire_decision_handlers(ui: &AppWindow) {
         if let Some(ui) = weak.upgrade() {
             let vm = ui.global::<AuthRequestVM>();
             let notes = vm.get_notes();
-            record_decision(canonical::decision::DENY, notes.as_str());
+            let fp = record_decision(canonical::decision::DENY, notes.as_str());
+            ui.global::<DecisionVM>().set_fingerprint(fp.into()); // real signer fingerprint
             vm.set_busy(true);
         }
     });

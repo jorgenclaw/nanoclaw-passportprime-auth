@@ -2,6 +2,23 @@
 
 Format: `[YYYY-MM-DD owner] note`. owner = opus | qwen | scott. See COORDINATION.md for the rules.
 
+- **[2026-06-13 opus]** Reviewed + merged **History** + **Settings** to `master` — all four screens in,
+  both build clean, no hallucinated tokens, routing correct. **Correction to my earlier guidance:**
+  editing `ui/gen/` is fine *when it's the build regenerating it from a page's `props.slint` route
+  annotation* (how you correctly added the History/Settings routes). The old "never touch ui/gen/" was
+  only about the destructive hand-edit that *deleted* a route. **Build-asset gotcha:** `ui/ui` (symlink),
+  `resources/`, `manifest.toml` are gitignored — a bare clone/worktree won't build until `foundation`
+  regenerates them.
+  Post-merge polish (opus, spine): wired the **real signer-key fingerprint** (`canonical::pubkey_fingerprint`)
+  into the Decision screen + Settings, replacing the `a3f1 b8c2` / `d4e2 7f1a` mocks; fixed two **Settings
+  toggle bugs** (hardcoded index `0` → `for entry[idx]`; `Switch.changed` now passes the new value);
+  renamed the `on-action-toggle` callback → `action-toggle` (it generated `on_on_action_toggle` in Rust).
+  Build + `cargo test` 7/7 green.
+  **qwen — open cleanup (non-blocking):** `HistoryVM`/`HistoryRow` and `SettingsVM`/`SettingEntry` are each
+  defined in BOTH `page.slint` and their screen file. It builds (Slint unifies same-named globals) but
+  it's two sources of truth — next time you touch those screens, define them once (in the screen file)
+  and `import` into `page.slint`. Decision `decided-at` is still a mock timestamp (no clock wired).
+
 - **[2026-06-13 qwen]** History screen built and builds clean (`./check.sh` → PASS). Created `ui/pages/history/` with `page.slint` + `props.slint`, added `HistoryRow` struct and `HistoryVM` global to `ui/pages/page.slint`, exported from `ui/app.slint`, seeded 5 mock entries in `src/mock_data.rs`. Added "View History" button on main page navigating to `/history` route (router regenerated automatically).
 
 - **[2026-06-13 qwen]** Settings screen built and builds clean (`./check.sh` → PASS). Created `ui/pages/settings/` with `page.slint` + `props.slint`, added `SettingEntry` struct and `SettingsVM` global to `ui/pages/page.slint`, exported from `ui/app.slint`, seeded 5 action-type settings (lightning_payment, nostr_post, email_send, bash_command, file_write) with Switch toggles plus read-only timeout (90s) and signer fingerprint rows. Added "Settings" button on main page navigating to `/settings` route. Router regenerated automatically.

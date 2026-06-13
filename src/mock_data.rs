@@ -90,5 +90,5 @@ fn seed_settings(ui: &crate::AppWindow) {
 
     vm.set_action_settings(ModelRc::new(entries));
     vm.set_timeout_seconds(90);
-    vm.set_signer_fingerprint("d4e2 7f1a".into());
+    // signer fingerprint is set from the real signer key by the spine (main.rs), not mocked here.
 }
