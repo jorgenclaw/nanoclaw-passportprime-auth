@@ -3,6 +3,7 @@
 import { MainPagePage } from "../pages/page.slint";
 import { HistoryPagePage } from "../pages/history/page.slint";
 import { SecondPagePage } from "../pages/second/page.slint";
+import { SettingsPagePage } from "../pages/settings/page.slint";
 import { RouteState, RouteOption } from "internal.slint";
 
 // Mount this component in your app to enable routing
@@ -12,5 +13,7 @@ export component Router inherits Rectangle {
     if (RouteState.active == RouteOption.HistoryPage): HistoryPagePage {
     }
     if (RouteState.active == RouteOption.SecondPage): SecondPagePage {
+    }
+    if (RouteState.active == RouteOption.SettingsPage): SettingsPagePage {
     }
 }

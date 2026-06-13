@@ -44,11 +44,15 @@ export global Navigate {
     
     // /second
     callback second-page(NavigateOptions);
+    
+    // /settings
+    callback settings-page(NavigateOptions);
 }
 
 export global RoutePath {
     out property <string> main-page : "";
     out property <string> history-page : "/history";
     out property <string> second-page : "/second";
+    out property <string> settings-page : "/settings";
 }
 

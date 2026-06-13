@@ -1,0 +1,159 @@
+// Settings screen — which actions require approval, read-only config rows.
+//
+// Pattern: a `global` view-model holds settings + callbacks, the page renders them.
+// Toggles log for now; real wiring comes later.
+
+import { Theme, UISize, ButtonSize, ButtonVariant, ControlSize } from "@ui/theme.slint";
+import { Button } from "@ui/button.slint";
+import { Switch } from "@ui/switch.slint";
+import { Card } from "@ui/card.slint";
+import { Divider } from "@ui/divider.slint";
+import { Navigate, Animate } from "../../gen/navigate.slint";
+
+// One action type with its approval toggle.
+export struct SettingEntry {
+    label: string,
+    description: string,
+    checked: bool,
+}
+
+// View-model for the Settings screen. Populated by Rust (mock data for now).
+export global SettingsVM {
+    in property <[SettingEntry]> action-settings: [];
+    in property <int> timeout-seconds: 90;
+    in property <string> signer-fingerprint: "";
+    callback on-action-toggle(int, bool);
+}
+
+export component SettingsPagePage inherits Rectangle {
+    background: Theme.palette-background;
+
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height;
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 24px + UISize.control-center-status-bar-height;
+        padding-bottom: 20px;
+        spacing: 0;
+
+        // --- Header ---
+        HorizontalLayout {
+            alignment: space-between;
+            width: parent.width;
+
+            Text {
+                text: "Settings";
+                color: Theme.palette-foreground;
+                font-family: "Montserrat";
+                font-size: 22px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            Button {
+                text: "Back";
+                variant: ButtonVariant.secondary;
+                size: ButtonSize.md;
+                clicked => {
+                    Navigate.main-page({ replace: false, animate: Animate.Backward });
+                }
+            }
+        }
+
+        Text {
+            text: "Control which actions require your approval";
+            color: Theme.palette-muted;
+            font-family: "Montserrat";
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        Divider {
+            width: parent.width;
+        }
+
+        // --- Action-type toggles ---
+        Flickable {
+            width: parent.width;
+            vertical-stretch: 1;
+
+            action-settings-list := VerticalLayout {
+                width: parent.width;
+                spacing: 10px;
+                padding: 4px;
+
+                for entry in SettingsVM.action-settings: Rectangle {
+                    width: parent.width;
+                    background: Theme.palette-surface;
+                    border-radius: 12px;
+                    border-width: 1px;
+                    border-color: Theme.palette-border;
+
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+                            width: parent.width;
+
+                            VerticalLayout {
+                                spacing: 4px;
+
+                                Text {
+                                    text: entry.label;
+                                    color: Theme.palette-foreground;
+                                    font-family: "Montserrat";
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+
+                                Text {
+                                    text: entry.description;
+                                    color: Theme.palette-muted;
+                                    font-family: "Montserrat";
+                                    font-size: 13px;
+                                    font-weight: 500;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            Switch {
+                                checked: entry.checked;
+                                size: ControlSize.md;
+                                changed => {
+                                    SettingsVM.on-action-toggle(0, entry.checked);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Divider {
+            width: parent.width;
+        }
+
+        // --- Read-only config rows ---
+        Card {
+            width: parent.width;
+            size: ControlSize.md;
+            title: "Approval Timeout";
+            body: SettingsVM.timeout-seconds + " seconds";
+        }
+
+        Card {
+            width: parent.width;
+            size: ControlSize.md;
+            title: "Signer Key Fingerprint";
+            body: SettingsVM.signer-fingerprint;
+        }
+
+        Rectangle {
+            height: 20px;
+        }
+    }
+}

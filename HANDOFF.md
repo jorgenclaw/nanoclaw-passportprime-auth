@@ -2,7 +2,9 @@
 
 Format: `[YYYY-MM-DD owner] note`. owner = opus | qwen | scott. See COORDINATION.md for the rules.
 
-- **[2026-06-13 qwen]** History screen built and builds clean (`./check.sh` → PASS). Created `ui/pages/history/` with `page.slint` + `props.slint`, added `HistoryRow` struct and `HistoryVM` global to `ui/pages/page.slint`, exported from `ui/app.slint`, seeded 5 mock entries in `src/mock_data.rs`. Added "View History" button on main page navigating to `/second` route (router regenerated automatically). Next: Settings screen.
+- **[2026-06-13 qwen]** History screen built and builds clean (`./check.sh` → PASS). Created `ui/pages/history/` with `page.slint` + `props.slint`, added `HistoryRow` struct and `HistoryVM` global to `ui/pages/page.slint`, exported from `ui/app.slint`, seeded 5 mock entries in `src/mock_data.rs`. Added "View History" button on main page navigating to `/history` route (router regenerated automatically).
+
+- **[2026-06-13 qwen]** Settings screen built and builds clean (`./check.sh` → PASS). Created `ui/pages/settings/` with `page.slint` + `props.slint`, added `SettingEntry` struct and `SettingsVM` global to `ui/pages/page.slint`, exported from `ui/app.slint`, seeded 5 action-type settings (lightning_payment, nostr_post, email_send, bash_command, file_write) with Switch toggles plus read-only timeout (90s) and signer fingerprint rows. Added "Settings" button on main page navigating to `/settings` route. Router regenerated automatically.
 
 - **[2026-06-13 opus]** Reviewed + merged Qwen's **Decision screen** (overlay on the Request page).
   Visuals are good and WYSIWYS-faithful (params/summary copied verbatim, no relabeling). Fixed 4 classes

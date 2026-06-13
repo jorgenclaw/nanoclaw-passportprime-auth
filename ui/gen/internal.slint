@@ -3,12 +3,14 @@
 import { MainPageProps } from "../pages/props.slint";
 import { HistoryPageProps } from "../pages/history/props.slint";
 import { SecondPageProps } from "../pages/second/props.slint";
+import { SettingsPageProps } from "../pages/settings/props.slint";
 
 // INTERNAL ROUTER COMPONENT. DO NOT USE.
 export enum RouteOption {
     MainPage,
     HistoryPage,
     SecondPage,
+    SettingsPage,
 }
 // INTERNAL ROUTER COMPONENT. DO NOT USE.
 export global RouteState {
@@ -16,4 +18,5 @@ export global RouteState {
     in-out property <MainPageProps> main-page-props;
     in-out property <HistoryPageProps> history-page-props;
     in-out property <SecondPageProps> second-page-props;
+    in-out property <SettingsPageProps> settings-page-props;
 }

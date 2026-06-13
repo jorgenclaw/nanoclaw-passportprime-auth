@@ -62,6 +62,21 @@ export global HistoryVM {
     in property <[HistoryRow]> entries: [];
 }
 
+// One action type with its approval toggle.
+export struct SettingEntry {
+    label: string,
+    description: string,
+    checked: bool,
+}
+
+// View-model for the Settings screen. Populated by Rust (mock data for now).
+export global SettingsVM {
+    in property <[SettingEntry]> action-settings: [];
+    in property <int> timeout-seconds: 90;
+    in property <string> signer-fingerprint: "";
+    callback on-action-toggle(int, bool);
+}
+
 export component MainPagePage inherits Rectangle {
     background: Theme.palette-background;
     in-out property <bool> show-decision: false;
@@ -168,6 +183,17 @@ export component MainPagePage inherits Rectangle {
         Button {
             full-width: true;
             text: "View History";
+            variant: ButtonVariant.secondary;
+            size: ButtonSize.md;
+            clicked => {
+                Navigate.history-page({ replace: false, animate: Animate.Forward });
+            }
+        }
+
+        // --- Navigation to Settings ---
+        Button {
+            full-width: true;
+            text: "Settings";
             variant: ButtonVariant.secondary;
             size: ButtonSize.md;
             clicked => {

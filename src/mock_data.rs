@@ -10,6 +10,7 @@ use slint_keyos_platform::slint::{ComponentHandle, ModelRc, VecModel};
 pub fn seed_all(ui: &crate::AppWindow) {
     seed_request(ui);
     seed_history(ui);
+    seed_settings(ui);
 }
 
 fn seed_request(ui: &crate::AppWindow) {
@@ -73,4 +74,21 @@ fn seed_history(ui: &crate::AppWindow) {
     ]);
 
     vm.set_entries(ModelRc::new(entries));
+}
+
+fn seed_settings(ui: &crate::AppWindow) {
+    use crate::{SettingEntry, SettingsVM};
+    let vm = ui.global::<SettingsVM>();
+
+    let entries = VecModel::from(vec![
+        SettingEntry { label: "lightning_payment".into(), description: "Lightning Network payments".into(), checked: true },
+        SettingEntry { label: "nostr_post".into(), description: "Publish to Nostr relays".into(), checked: true },
+        SettingEntry { label: "email_send".into(), description: "Send emails on your behalf".into(), checked: true },
+        SettingEntry { label: "bash_command".into(), description: "Execute shell commands".into(), checked: false },
+        SettingEntry { label: "file_write".into(), description: "Write files to disk".into(), checked: false },
+    ]);
+
+    vm.set_action_settings(ModelRc::new(entries));
+    vm.set_timeout_seconds(90);
+    vm.set_signer_fingerprint("d4e2 7f1a".into());
 }
