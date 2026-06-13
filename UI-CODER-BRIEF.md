@@ -4,13 +4,17 @@ You are building the **3 remaining UI screens** for the nanoclaw-auth KeyOS app:
 Settings**. The **Request screen is already done** — copy its pattern exactly. This is forgiving,
 visual work: iterate against simulator screenshots.
 
+> **First:** read `COORDINATION.md` (roles, lanes, branch). Work on the **`ui` branch**
+> (`git checkout ui`). Your lane is `ui/**`, `src/mock_data.rs`, `i18n/**` — **never edit `main.rs`**
+> or anything under `protocol/`. Use `HANDOFF.md` to flag anything you need from Opus.
+
 ## Hard rules (do NOT cross into the 🔴 security spine)
 
 - **UI only.** Do **not** edit the signing/protocol logic, the canonical hashing, or anything under
   `~/NanoClaw/groups/main/projects/keyos-authorization/protocol/`. Do not change how `src/main.rs`
   builds or signs anything — only add UI view-model wiring (set properties, handle button taps).
-- **Mock data is fine** for History/Settings (hardcode a few entries in `src/main.rs`). Real data
-  wiring comes later.
+- **Mock data is fine** for History/Settings — add it in `src/mock_data.rs` (extend `seed_all`); do
+  **not** edit `main.rs`. Real data wiring comes later.
 - **Keep it compiling.** Run `./sim.sh` after each change; if it doesn't render, fix before moving on.
 - Use only `@ui/*` components and `Theme.palette-*` tokens. No hardcoded hex colors.
 
