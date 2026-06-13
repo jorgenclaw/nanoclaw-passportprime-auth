@@ -16,6 +16,8 @@ foundation-themes = { path = "/home/jorgenclaw/.foundation/sdk/current/lib/keyos
 # protocol/PROTOCOL.md + test-vectors.json). See src/canonical.rs.
 sha2 = "0.10"
 unicode-normalization = "0.1"
+# 🔴 spine: software secp256k1 signer (sim stand-in for os/security). See src/signing.rs.
+k256 = { version = "0.13", features = ["ecdsa"] }
 
 [dev-dependencies]
 hex = "0.4"

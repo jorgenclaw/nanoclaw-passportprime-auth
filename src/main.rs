@@ -1,4 +1,5 @@
 mod canonical; // 🔴 spine: canonical action-hash encoding (byte-matches the frozen contract)
+mod signing; // 🔴 spine: software secp256k1 signer (sim stand-in for os/security)
 mod theme;
 mod mock_data;
 
@@ -17,19 +18,6 @@ fn app_main(_cx: AppContext, ui: AppWindow) {
     wire_decision_handlers(&ui); // 🔴 spine lane — the signing path lands here
 
     ui.run().expect("UI running");
-}
-
-/// The seed-derived secp256k1 signer pubkey (compressed, 33 bytes).
-///
-/// PLACEHOLDER: on real hardware this comes from `os/security` (the per-signature key is derived
-/// from the 24-word seed; the ATECC608C guards the seed). Until that derivation path is wired we
-/// use the contract's test-vector pubkey, which keeps `response_hash` reproducible against
-/// protocol/test-vectors.json. The fingerprint shown to the human is derived from this exact key,
-/// so swapping in the real pubkey later changes only the bytes, not the flow. (PROTOCOL.md §5/§5.1)
-fn demo_signer_pubkey() -> Vec<u8> {
-    let mut p = vec![0x02u8];
-    p.extend(0u8..32);
-    p
 }
 
 /// The canonical request currently on screen. PLACEHOLDER: mirrors the lightning_payment sample that
@@ -63,7 +51,8 @@ fn current_request_hash() -> [u8; 32] {
 /// derivation question is closed; everything the signature commits to is already real here.
 fn record_decision(decision: u8, notes: &str) -> String {
     let req_hash = current_request_hash();
-    let pubkey = demo_signer_pubkey();
+    let signer = signing::DeviceSigner::from_demo_seed(); // sim stand-in for os/security
+    let pubkey = signer.pubkey_compressed();
     let resp = canonical::AuthResponse {
         request_hash: &req_hash,
         decision,
@@ -71,12 +60,14 @@ fn record_decision(decision: u8, notes: &str) -> String {
         signer_pubkey: &pubkey,
     };
     let resp_hash = canonical::response_hash(&resp);
+    let signature = signer.sign_response_hash(&resp_hash); // 64-byte r‖s, low-S
     let fp = canonical::pubkey_fingerprint(&pubkey);
     log::info!(
-        "signed-response decision={} request_hash={} response_hash={} signer={} notes={:?}",
+        "signed-response decision={} request_hash={} response_hash={} signature={} signer={} notes={:?}",
         decision,
         canonical::to_hex(&req_hash),
         canonical::to_hex(&resp_hash),
+        canonical::to_hex(&signature),
         fp,
         notes
     );
