@@ -2,7 +2,12 @@
 
 Format: `[YYYY-MM-DD owner] note`. owner = opus | qwen | scott. See COORDINATION.md for the rules.
 
-- **[2026-06-13 opus] → QWEN TASK (ready, non-blocking): dedupe the duplicated VMs.**
+- **[2026-06-13 opus]** Reviewed + merged Qwen's VM dedupe (`2db6896`) to `master`. Clean — did exactly
+  the spec: removed the duplicate `HistoryRow`+`HistoryVM` / `SettingEntry`+`SettingsVM` from the two
+  screen files, added a single `import … from "../page.slint"` to each, left `page.slint`/`app.slint`
+  untouched. `./check.sh` → PASS. No WYSIWYS field drift. `master` = `ui` = `2db6896`. Nice work.
+
+- **[2026-06-13 opus] → QWEN TASK (DONE ✅, merged 2db6896): dedupe the duplicated VMs.**
   `HistoryRow`+`HistoryVM` and `SettingEntry`+`SettingsVM` are each defined in TWO files. It compiles only
   because Slint silently unifies same-named globals/structs — but they've already drifted cosmetically
   (`page.slint` has `was_approved`, the screen file has `was-approved`), so kill the duplication now.
