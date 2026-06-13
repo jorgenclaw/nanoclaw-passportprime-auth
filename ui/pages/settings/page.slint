@@ -9,21 +9,7 @@ import { Switch } from "@ui/switch.slint";
 import { Card } from "@ui/card.slint";
 import { Divider } from "@ui/divider.slint";
 import { Navigate, Animate } from "../../gen/navigate.slint";
-
-// One action type with its approval toggle.
-export struct SettingEntry {
-    label: string,
-    description: string,
-    checked: bool,
-}
-
-// View-model for the Settings screen. Populated by Rust (mock data for now).
-export global SettingsVM {
-    in property <[SettingEntry]> action-settings: [];
-    in property <int> timeout-seconds: 90;
-    in property <string> signer-fingerprint: "";
-    callback action-toggle(int, bool);
-}
+import { SettingEntry, SettingsVM } from "../page.slint";
 
 export component SettingsPagePage inherits Rectangle {
     background: Theme.palette-background;

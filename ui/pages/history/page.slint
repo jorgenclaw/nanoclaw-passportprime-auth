@@ -8,20 +8,7 @@ import { Button } from "@ui/button.slint";
 import { Chip, ChipColor, ChipVariant, ChipSize } from "@ui/chip.slint";
 import { Divider } from "@ui/divider.slint";
 import { Navigate, Animate } from "../../gen/navigate.slint";
-
-// One past decision entry in the history list.
-export struct HistoryRow {
-    timestamp: string,
-    action: string,
-    summary: string,
-    was-approved: bool,
-    notes: string,
-}
-
-// View-model for the History screen. Populated by Rust (mock data for now).
-export global HistoryVM {
-    in property <[HistoryRow]> entries: [];
-}
+import { HistoryRow, HistoryVM } from "../page.slint";
 
 export component HistoryPagePage inherits Rectangle {
     background: Theme.palette-background;
