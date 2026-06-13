@@ -10,6 +10,7 @@
 
 import { Theme, UISize, ButtonSize, ButtonVariant } from "@ui/theme.slint";
 import { Button } from "@ui/button.slint";
+import { Card } from "@ui/card.slint";
 import { Chip, ChipColor, ChipVariant, ChipSize } from "@ui/chip.slint";
 import { TextArea } from "@ui/textarea.slint";
 
@@ -35,8 +36,20 @@ export global AuthRequestVM {
     callback deny();
 }
 
+// View-model for the Decision screen. Populated by Rust after Approve/Deny.
+export global DecisionVM {
+    in property <string> decision-text: "";           // "✓ Approved" or "✗ Denied"
+    in property <bool> was-approved: false;            // true = approved, false = denied
+    in property <string> summary: "";                  // the gateway's human summary
+    in property <[ParamRow]> params: [];               // the exact binding params (signed)
+    in property <string> fingerprint: "";              // 8-hex-group signature fingerprint (mock)
+    in property <string> decided-at: "";               // timestamp of the decision
+    callback done();
+}
+
 export component MainPagePage inherits Rectangle {
     background: Theme.palette-background;
+    in-out property <bool> show-decision: false;
 
     VerticalLayout {
         width: parent.width;
@@ -46,6 +59,7 @@ export component MainPagePage inherits Rectangle {
         padding-top: 16px + UISize.control-center-status-bar-height;
         padding-bottom: 20px;
         spacing: 12px;
+        visible: !show-decision;
 
         // --- Header: title + risk chip ---------------------------------------------------------
         HorizontalLayout {
@@ -85,7 +99,7 @@ export component MainPagePage inherits Rectangle {
             background: Theme.palette-surface;
             border-radius: 12px;
             border-width: 1px;
-            border-color: Theme.palette-border;
+            border-color: Theme.palette-secondary;
 
             VerticalLayout {
                 padding: 14px;
@@ -145,7 +159,17 @@ export component MainPagePage inherits Rectangle {
                 variant: ButtonVariant.danger;
                 size: ButtonSize.lg;
                 disabled: AuthRequestVM.busy;
-                clicked => { AuthRequestVM.deny(); }
+                clicked => {
+                    AuthRequestVM.busy = true;
+                    AuthRequestVM.deny();   // keep the trusted-side (Rust) seam live — signing plugs in here
+                    show-decision = true;
+                    DecisionVM.decision-text = "✗ Denied";
+                    DecisionVM.was-approved = false;
+                    DecisionVM.summary = AuthRequestVM.summary;
+                    DecisionVM.params = AuthRequestVM.params;
+                    DecisionVM.fingerprint = "a3f1 b8c2";
+                    DecisionVM.decided-at = "today 4:16 PM";
+                }
             }
             Button {
                 horizontal-stretch: 1;
@@ -154,7 +178,136 @@ export component MainPagePage inherits Rectangle {
                 variant: ButtonVariant.primary;
                 size: ButtonSize.lg;
                 disabled: AuthRequestVM.busy;
-                clicked => { AuthRequestVM.approve(); }
+                clicked => {
+                    AuthRequestVM.busy = true;
+                    AuthRequestVM.approve();   // keep the trusted-side (Rust) seam live — signing plugs in here
+                    show-decision = true;
+                    DecisionVM.decision-text = "✓ Approved";
+                    DecisionVM.was-approved = true;
+                    DecisionVM.summary = AuthRequestVM.summary;
+                    DecisionVM.params = AuthRequestVM.params;
+                    DecisionVM.fingerprint = "a3f1 b8c2";
+                    DecisionVM.decided-at = "today 4:16 PM";
+                }
+            }
+        }
+
+        // --- Decision screen overlay ------
+        Rectangle {
+            visible: show-decision;
+            width: parent.width;
+            height: parent.height;
+            background: Theme.palette-background;
+
+            VerticalLayout {
+                width: parent.width;
+                height: parent.height;
+                padding-left: 24px;
+                padding-right: 24px;
+                padding-top: 24px + UISize.control-center-status-bar-height;
+                padding-bottom: 24px;
+                spacing: 16px;
+                alignment: center;
+
+                // --- Big decision indicator ------
+                Rectangle {
+                    width: parent.width;
+                    height: 100px;
+                    background: DecisionVM.was-approved ? Theme.palette-primary : Theme.palette-danger;
+                    border-radius: 16px;
+
+                    Text {
+                        text: DecisionVM.decision-text;
+                        color: Theme.palette-background;
+                        font-family: "Montserrat";
+                        font-size: 32px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                // --- Action summary ------
+                Card {
+                    width: parent.width;
+                    size: lg;
+                    title: "Action Summary";
+                    body: DecisionVM.summary;
+                }
+
+                // --- Binding params (signed detail) ------
+                Rectangle {
+                    width: parent.width;
+                    background: Theme.palette-surface;
+                    border-radius: 12px;
+                    border-width: 1px;
+                    border-color: Theme.palette-secondary;
+
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 10px;
+
+                        for row in DecisionVM.params: HorizontalLayout {
+                            spacing: 8px;
+                            Text {
+                                text: row.label;
+                                color: Theme.palette-muted;
+                                font-family: "Montserrat";
+                                font-size: 15px;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Text {
+                                text: row.value;
+                                color: Theme.palette-foreground;
+                                font-family: "Montserrat";
+                                font-size: 15px;
+                                font-weight: 600;
+                                horizontal-alignment: right;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+
+                // --- Fingerprint ------
+                Card {
+                    width: parent.width;
+                    size: sm;
+                    title: "Signature Fingerprint";
+                    body: DecisionVM.fingerprint;
+                }
+
+                // --- Timestamp ------
+                Text {
+                    text: "Decided at " + DecisionVM.decided-at;
+                    color: Theme.palette-muted;
+                    font-family: "Montserrat";
+                    font-size: 13px;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                }
+
+                Rectangle { vertical-stretch: 1; }
+
+                // --- Done button ------
+                Button {
+                    full-width: true;
+                    text: "Done";
+                    variant: DecisionVM.was-approved ? ButtonVariant.primary : ButtonVariant.secondary;
+                    size: ButtonSize.lg;
+                    clicked => {
+                        show-decision = false;
+                        AuthRequestVM.busy = false;
+                        DecisionVM.decision-text = "";
+                        DecisionVM.was-approved = false;
+                        DecisionVM.summary = "";
+                        DecisionVM.params = [];
+                        DecisionVM.fingerprint = "";
+                        DecisionVM.decided-at = "";
+                    }
+                }
             }
         }
     }

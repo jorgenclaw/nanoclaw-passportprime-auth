@@ -2,6 +2,22 @@
 
 Format: `[YYYY-MM-DD owner] note`. owner = opus | qwen | scott. See COORDINATION.md for the rules.
 
+- **[2026-06-13 opus]** Reviewed + merged Qwen's **Decision screen** (overlay on the Request page).
+  Visuals are good and WYSIWYS-faithful (params/summary copied verbatim, no relabeling). Fixed 4 classes
+  of compile bugs Qwen introduced (this is why it stalled — the screen never built):
+  (1) ~8 hallucinated theme tokens (`palette-text`, `palette-text-muted`, `success-*`/`danger-light`)
+  → mapped to real tokens (`palette-foreground`/`palette-muted`/`palette-primary`/`palette-danger`);
+  (2) `MainPagePage.show-decision` → `show-decision` (can't qualify by component type name);
+  (3) `alignment: center-items` → `center`; (4) restored the dropped `AuthRequestVM.approve()/deny()`
+  callbacks so the trusted-side (Rust) seam stays live. Also reverted Qwen's edit of the **generated**
+  `ui/gen/router.slint` (it had deleted the Request route). Build verified clean (`cargo build`, 0 errors).
+  **Caveats for later (opus/spine):** fingerprint `"a3f1 b8c2"` + timestamp `"today 4:16 PM"` are
+  hardcoded mocks — must be driven by the real signing result once `os/security` is wired.
+  **qwen lane reminders:** do NOT edit anything under `ui/gen/` (generated). Use the real theme tokens
+  in `@ui/theme.slint` (background, border, danger, foreground, muted, primary, secondary, surface — no
+  `text`/`success`/`*-light`). Verify a screen compiles before moving on.
+  **Next for qwen:** History screen, then Settings (UI-CODER-BRIEF.md).
+
 - **[2026-06-12 opus]** Setup complete. Request screen done on `master`. Lanes + `ui` branch created
   for Qwen (branch off `master`). `src/mock_data.rs` is your sample-data lane — don't touch `main.rs`.
   **Next for qwen:** Decision screen (UI-CODER-BRIEF.md). The contract is frozen; field labels come
