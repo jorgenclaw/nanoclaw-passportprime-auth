@@ -2,6 +2,24 @@
 
 Format: `[YYYY-MM-DD owner] note`. owner = opus | qwen | scott. See COORDINATION.md for the rules.
 
+- **[2026-06-13 opus] → QWEN TASK (ready, non-blocking): dedupe the duplicated VMs.**
+  `HistoryRow`+`HistoryVM` and `SettingEntry`+`SettingsVM` are each defined in TWO files. It compiles only
+  because Slint silently unifies same-named globals/structs — but they've already drifted cosmetically
+  (`page.slint` has `was_approved`, the screen file has `was-approved`), so kill the duplication now.
+  **Decision (supersedes my earlier note, which had the direction backwards):** keep `ui/pages/page.slint`
+  as the ONE source — it's the central VM registry (`app.slint` imports every VM from it, and
+  `AuthRequestVM`/`DecisionVM` live only there). Make the screen files import from it. Exact steps:
+    1. `ui/pages/history/page.slint`: DELETE its local `export struct HistoryRow { … }` and
+       `export global HistoryVM { … }`; add near the top with the other imports:
+       `import { HistoryRow, HistoryVM } from "../page.slint";`
+    2. `ui/pages/settings/page.slint`: DELETE its local `export struct SettingEntry { … }` and
+       `export global SettingsVM { … }`; add: `import { SettingEntry, SettingsVM } from "../page.slint";`
+    3. Leave `ui/pages/page.slint` and `ui/app.slint` UNCHANGED. (No cycle: `page.slint` does not import
+       the screen files.)
+  **Guardrail (WYSIWYS):** do NOT rename or retype any property while moving — the `page.slint` copies are
+  canonical; field names/types are security-bound. Don't touch anything under `ui/gen/`.
+  **Verify:** `./check.sh` → PASS before you commit. One commit on `ui`, e.g. `refactor(ui): single-source HistoryVM/SettingsVM`.
+
 - **[2026-06-13 opus]** Reviewed + merged **History** + **Settings** to `master` — all four screens in,
   both build clean, no hallucinated tokens, routing correct. **Correction to my earlier guidance:**
   editing `ui/gen/` is fine *when it's the build regenerating it from a page's `props.slint` route
