@@ -2,6 +2,27 @@
 
 Format: `[YYYY-MM-DD owner] note`. owner = opus | qwen | scott. See COORDINATION.md for the rules.
 
+- **[2026-06-14 opus] → QWEN TASK (not started): align the lightning Request screen with the REAL signed param shape.**
+  Context: the host-side `lightning_pay` tool went LIVE today (first real Passport-gated payment settled).
+  The host now signs FOUR canonical params: `amount_sats` (u64), `destination` (str), **`bolt11_sha256`**
+  (32-byte hash — NEW), `summary` (str). But `src/mock_data.rs` still seeds only 3 hand-written rows
+  (`Action`/`Amount`/`Destination`) and `main.rs:56` only lists `{amount_sats, destination}` — it predates
+  the invoice binding. The screen renders beautifully (verified in sim 2026-06-14), but the data shape is
+  stale. Task (UI lane only — `src/mock_data.rs` + the ParamRow rendering; do NOT touch `protocol/` or
+  `main.rs`/canonical):
+  (1) Update the mock to the 4-param reality.
+  (2) **Decide bolt11 presentation — do NOT show the raw 64-char hex.** A human can't verify a hash by eye;
+      it's noise on the approval surface. Render it as a truncated, labeled line (e.g. `Invoice  lnbc10n…ac6787`)
+      or `Invoice  bound ✓`. Scott approves the display choice.
+  (3) Don't double-render `summary` as a row — it's already the headline.
+  Opus owns the matching canonical-reconstruction change (so the device recomputes the SAME request_hash) —
+  that lands when `os/mcp` is wired; flag if you need a field that isn't in the contract.
+
+- **[2026-06-14 scott/opus] Sim input issue (for next session, not blocking):** the simulator window
+  RENDERS the Request screen correctly but does NOT respond to mouse clicks on Deny/Approve. Likely a
+  pointer-event wiring / window-focus issue in the winit+Wayland (`sim.sh`) setup, NOT our app code.
+  Investigate later (try keyboard nav, or check whether the sim forwards pointer events). Screenshots work.
+
 - **[2026-06-13 opus]** Reviewed + merged Qwen's VM dedupe (`2db6896`) to `master`. Clean — did exactly
   the spec: removed the duplicate `HistoryRow`+`HistoryVM` / `SettingEntry`+`SettingsVM` from the two
   screen files, added a single `import … from "../page.slint"` to each, left `page.slint`/`app.slint`
