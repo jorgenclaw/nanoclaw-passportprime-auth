@@ -24,8 +24,8 @@ fn seed_request(ui: &crate::AppWindow) {
     vm.set_requested_at("today 4:15 PM".into());
 
     let params = VecModel::from(vec![
-        ParamRow { label: "Action".into(), value: "lightning_payment".into() },
         ParamRow { label: "Amount".into(), value: "5,000 sats".into() },
+        ParamRow { label: "Invoice".into(), value: "bound ✓".into() },
         ParamRow { label: "Destination".into(), value: "scott@jorgenclaw.ai".into() },
     ]);
     vm.set_params(ModelRc::new(params));
