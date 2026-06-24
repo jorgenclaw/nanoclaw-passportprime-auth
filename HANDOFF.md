@@ -2,6 +2,19 @@
 
 Format: `[YYYY-MM-DD owner] note`. owner = opus | qwen | scott. See COORDINATION.md for the rules.
 
+- **[2026-06-24 opus] Sim click fix — DONE.** `sim.sh` now sets `WINIT_UNIX_BACKEND=x11`. Root cause:
+  winit 0.30.5 on COSMIC/Wayland didn't deliver pointer events to the window; switching to the X11
+  backend (via Xwayland on `DISPLAY=:1`) fixes it. Rendering still works (X11 via Xwayland). System
+  xcb libs are fine glibc-wise; only libxkbcommon still comes from nixpkgs (keyboard input). Committed.
+
+- **[2026-06-24 opus] Orientation note (scheduling diffs in NanoClaw — NOT passport-related):** the
+  five modified `src/modules/scheduling/*.ts` files in NanoClaw are a defensive fix for a 2026-05-15
+  runaway loop incident where `recurrence = ''` (empty string) passed the `IS NOT NULL` SQL guard and
+  `CronExpressionParser.parse('')` returned a near-future next-run instead of throwing. Fix: SQL guards
+  now also check `!= ''`; `central-recurrence.ts` + `recurrence.ts` added a `split(' ').length < 5`
+  defence-in-depth validation before parse. **Not yet committed in NanoClaw** — Scott should land these
+  when convenient.
+
 - **[2026-06-14 opus] → QWEN TASK (not started): align the lightning Request screen with the REAL signed param shape.**
   Context: the host-side `lightning_pay` tool went LIVE today (first real Passport-gated payment settled).
   The host now signs FOUR canonical params: `amount_sats` (u64), `destination` (str), **`bolt11_sha256`**
