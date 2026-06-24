@@ -43,8 +43,20 @@ fn wire_settings(ui: &AppWindow) {
 /// The canonical request currently on screen. PLACEHOLDER: mirrors the lightning_payment sample that
 /// `mock_data::seed_all` renders into `AuthRequestVM` — until the live request arrives over `os/mcp`,
 /// the spine reconstructs it here so Approve/Deny can produce a real, contract-correct hash.
+///
+/// Params (4-field contract, settled 2026-06-24):
+///   amount_sats  u64   — sat amount
+///   bolt11_sha256 bytes — sha256 of the raw bolt11 (WYSIWYS binding: host checks this before paying)
+///   destination  str   — LN address or node pubkey shown on screen
+///   summary      str   — gateway human summary (same as `display`, NOT a separate param row)
+/// bolt11_sha256 here is sha256("lnbc50u1mock_bolt11_invoice_for_simulator") — matches mock_data.rs.
 fn current_request_hash() -> [u8; 32] {
     let nonce: Vec<u8> = (0u8..32).collect();
+    // Mock bolt11 hash — sha256("lnbc50u1mock_bolt11_invoice_for_simulator"), matches mock_data.rs seed.
+    let bolt11_sha256: Vec<u8> = vec![
+        195, 164, 74, 132, 26, 141, 128, 156, 167, 34, 182, 25, 32, 148, 243, 180,
+        58, 208, 202, 98, 192, 176, 28, 175, 33, 117, 127, 49, 56, 214, 104, 92,
+    ];
     let r = canonical::AuthRequest {
         request_id: "req-0001",
         agent_id: "jorgenclaw",
@@ -55,10 +67,9 @@ fn current_request_hash() -> [u8; 32] {
         nonce: &nonce,
         params: vec![
             ("amount_sats", canonical::ParamValue::U64(5000)),
-            (
-                "destination",
-                canonical::ParamValue::Str("scott@jorgenclaw.ai".into()),
-            ),
+            ("bolt11_sha256", canonical::ParamValue::Bytes(bolt11_sha256)),
+            ("destination", canonical::ParamValue::Str("scott@jorgenclaw.ai".into())),
+            ("summary", canonical::ParamValue::Str("Pay 5,000 sats to scott@jorgenclaw.ai".into())),
         ],
         display: "Pay 5,000 sats to scott@jorgenclaw.ai",
     };

@@ -15,21 +15,24 @@ Format: `[YYYY-MM-DD owner] note`. owner = opus | qwen | scott. See COORDINATION
   defence-in-depth validation before parse. **Not yet committed in NanoClaw** — Scott should land these
   when convenient.
 
-- **[2026-06-14 opus] → QWEN TASK (not started): align the lightning Request screen with the REAL signed param shape.**
-  Context: the host-side `lightning_pay` tool went LIVE today (first real Passport-gated payment settled).
-  The host now signs FOUR canonical params: `amount_sats` (u64), `destination` (str), **`bolt11_sha256`**
-  (32-byte hash — NEW), `summary` (str). But `src/mock_data.rs` still seeds only 3 hand-written rows
-  (`Action`/`Amount`/`Destination`) and `main.rs:56` only lists `{amount_sats, destination}` — it predates
-  the invoice binding. The screen renders beautifully (verified in sim 2026-06-14), but the data shape is
-  stale. Task (UI lane only — `src/mock_data.rs` + the ParamRow rendering; do NOT touch `protocol/` or
-  `main.rs`/canonical):
-  (1) Update the mock to the 4-param reality.
-  (2) **Decide bolt11 presentation — do NOT show the raw 64-char hex.** A human can't verify a hash by eye;
-      it's noise on the approval surface. Render it as a truncated, labeled line (e.g. `Invoice  lnbc10n…ac6787`)
-      or `Invoice  bound ✓`. Scott approves the display choice.
-  (3) Don't double-render `summary` as a row — it's already the headline.
-  Opus owns the matching canonical-reconstruction change (so the device recomputes the SAME request_hash) —
-  that lands when `os/mcp` is wired; flag if you need a field that isn't in the contract.
+- **[2026-06-24 opus] → QWEN TASK (ready): update `mock_data.rs` for the real 4-param lightning shape.**
+  The spine half is DONE: `main.rs:current_request_hash()` now includes all 4 params and builds clean.
+  Scott has decided the bolt11 display: **"Invoice  bound ✓"** (no hex — users can't verify a hash by eye).
+
+  **Your task (UI lane only — `src/mock_data.rs`; do NOT touch `main.rs`, `protocol/`, or `ui/gen/`):**
+  1. In `mock_data::seed_lightning_payment()` (or wherever the lightning Request mock rows are seeded),
+     replace the current 3-row list with these 4 rows in this order:
+     - `ParamRow { label: "Amount".into(), value: "5,000 sats".into() }`
+     - `ParamRow { label: "Invoice".into(), value: "bound ✓".into() }`
+     - `ParamRow { label: "Destination".into(), value: "scott@jorgenclaw.ai".into() }`
+     - Do NOT add a `Summary` row — the `summary` field is already the headline text above the params.
+  2. Run `./check.sh` → must PASS before you commit.
+  3. Commit to `ui` branch: `fix(mock): 4-param lightning shape, Invoice bound ✓ display`
+  4. Take a screenshot (`./sim.sh` then `./screenshot-sim.sh`) and note it in HANDOFF.md.
+
+  Background (do not re-derive): `bolt11_sha256` is a `bytes`-typed param carrying a 32-byte sha256
+  of the raw bolt11 invoice. The host checks this hash before paying (WYSIWYS). Showing raw hex is
+  useless on a hardware approval display — "bound ✓" communicates the guarantee without the noise.
 
 - **[2026-06-14 scott/opus] Sim input issue (for next session, not blocking):** the simulator window
   RENDERS the Request screen correctly but does NOT respond to mouse clicks on Deny/Approve. Likely a
